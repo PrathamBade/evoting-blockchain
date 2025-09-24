@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SecureVote - Admin Dashboard</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary-color: #2563eb;
+      --primary-dark: #1d4ed8;
+      --secondary-color: #f8fafc;
+      --accent-color: #10b981;
+      --danger-color: #ef4444;
+      --warning-color: #f59e0b;
+      --text-dark: #1f2937;
+      --text-light: #6b7280;
+      --border-color: #e5e7eb;
+      --success-color: #22c55e;
+      --gradient-bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      line-height: 1.6;
+      color: var(--text-dark);
+      background: var(--secondary-color);
+    }
+
+    /* Navigation */
+    .navbar {
+      background: white;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 20px;
+      height: 70px;
+    }
+
+    .logo {
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: var(--primary-color);
+      text-decoration: none;
+    }
+
+    .nav-menu {
+      display: flex;
+      list-style: none;
+      gap: 30px;
+    }
+
+    .nav-link {
+      text-decoration: none;
+      color: var(--text-dark);
+      font-weight: 500;
+      transition: color 0.3s ease;
+      position: relative;
+    }
+
+    .nav-link:hover, .nav-link.active {
+      color: var(--primary-color);
+    }
+
+    .nav-link.active::after {
+      content: '';
+      position: absolute;
+      bottom: -25px;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--primary-color);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 20px;
+    }
+
+    /* Header */
+    .admin-header {
+      background: var(--gradient-bg);
+      color: white;
+      text-align: center;
+      padding: 60px 20px;
+      margin-bottom: 40px;
+      border-radius: 20px;
+    }
+
+    .admin-header h2 {
+      font-size: 2.5rem;
+      margin-bottom: 15px;
+      font-weight: 700;
+    }
+
+    .admin-header p {
+      font-size: 1.1rem;
+      opacity: 0.9;
+    }
+
+    /* Cards */
+    .card {
+      background: white;
+      border-radius: 15px;
+      padding: 30px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      margin-bottom: 30px;
+      border: 1px solid var(--border-color);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+    }
+
+    .card h3 {
+      color: var(--primary-color);
+      margin-bottom: 20px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Flash Messages */
+    .flashes {
+      list-style: none;
+      margin-bottom: 30px;
+    }
+
+    .flash {
+      padding: 15px 20px;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .flash.success {
+      background: rgba(34, 197, 94, 0.1);
+      color: var(--success-color);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .flash.error {
+      background: rgba(239, 68, 68, 0.1);
+      color: var(--danger-color);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .flash.warning {
+      background: rgba(245, 158, 11, 0.1);
+      color: var(--warning-color);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 25px;
+      margin: 40px 0;
+    }
+
+    .stat-card {
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+      border-left: 5px solid var(--primary-color);
+      transition: transform 0.3s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .stat-number {
+      font-size: 2.5rem;
+      font-weight: bold;
+      color: var(--primary-color);
+      display: block;
+    }
+
+    .stat-label {
+      color: var(--text-light);
+      font-size: 1rem;
+      margin-top: 5px;
+    }
+
+    .stat-change {
+      font-size: 0.85rem;
+      margin-top: 8px;
+      font-weight: 600;
+    }
+
+    .stat-change.positive {
+      color: var(--success-color);
+    }
+
+    .stat-change.negative {
+      color: var(--danger-color);
+    }
+
+    /* Forms */
+    .form-group {
+      margin-bottom: 25px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: var(--text-dark);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 16px;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    .form-inline {
+      display: flex;
+      gap: 15px;
+      align-items: end;
+    }
+
+    .form-inline .form-group {
+      flex: 1;
+      margin-bottom: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-block;
+      padding: 12px 25px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      text-decoration: none;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary-color);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+    }
+
+    .btn-success {
+      background: var(--accent-color);
+      color: white;
+    }
+
+    .btn-success:hover {
+      background: #059669;
+      transform: translateY(-2px);
+    }
+
+    .btn-danger {
+      background: var(--danger-color);
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background: #dc2626;
+    }
+
+    /* Lists */
+    .data-list {
+      list-style: none;
+    }
+
+    .data-item {
+      background: var(--secondary-color);
+      padding: 15px 20px;
+      margin-bottom: 10px;
+      border-radius: 8px;
+      border-left: 4px solid var(--primary-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background 0.3s ease;
+    }
+
+    .data-item:hover {
+      background: #e2e8f0;
+    }
+
+    .data-item strong {
+      color: var(--primary-color);
+    }
+
+    .data-badge {
+      background: var(--primary-color);
+      color: white;
+      padding: 4px 12px;
+      border-radius: 15px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .data-badge.success {
+      background: var(--success-color);
+    }
+
+    .data-badge.warning {
+      background: var(--warning-color);
+    }
+
+    /* Results Chart */
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+      margin: 30px 0;
+    }
+
+    .result-card {
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .result-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--primary-color);
+    }
+
+    .candidate-name {
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--text-dark);
+      margin-bottom: 10px;
+    }
+
+    .vote-count {
+      font-size: 2rem;
+      font-weight: bold;
+      color: var(--primary-color);
+      margin: 15px 0;
+    }
+
+    .vote-percentage {
+      color: var(--text-light);
+      font-size: 1rem;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: var(--border-color);
+      border-radius: 4px;
+      margin: 15px 0;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary-color);
+      transition: width 1s ease;
+    }
+
+    /* Login Form */
+    .login-form {
+      max-width: 400px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .default-password {
+      background: #fef3c7;
+      color: #92400e;
+      padding: 15px;
+      border-radius: 8px;
+      margin-top: 20px;
+      border: 1px solid #fbbf24;
+    }
+
+    .default-password code {
+      background: #f59e0b;
+      color: white;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-weight: bold;
+    }
+
+    /* Navigation Links */
+    .nav-links {
+      text-align: center;
+      margin-top: 40px;
+      padding-top: 30px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .nav-links a {
+      color: var(--primary-color);
+      text-decoration: none;
+      margin: 0 15px;
+      font-weight: 500;
+    }
+
+    .nav-links a:hover {
+      text-decoration: underline;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .nav-menu {
+        display: none;
+      }
+      
+      .admin-header h2 {
+        font-size: 2rem;
+      }
+      
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .results-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .form-inline {
+        flex-direction: column;
+      }
+      
+      .form-inline .form-group {
+        margin-bottom: 15px;
+      }
+    }
+
+    /* Animation */
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-in {
+      animation: slideIn 0.6s ease forwards;
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="/" class="logo">🗳️ SecureVote</a>
+      <ul class="nav-menu">
+        <li><a href="/" class="nav-link">Vote</a></li>
+        <li><a href="/chain" class="nav-link">Blockchain</a></li>
+        <li><a href="/admin" class="nav-link active">Admin</a></li>
+        <li><a href="/login" class="nav-link">Login</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="container">
+    <!-- Header -->
+    <div class="admin-header animate-in">
+      <h2>⚙️ Admin Dashboard</h2>
+      <p>Comprehensive election management and monitoring system</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <ul class="flashes">
+        {% for cat, msg in messages %}
+          <li class="flash {{cat}} animate-in">
+            {% if cat == 'success' %}🎉{% elif cat == 'error' %}❌{% elif cat == 'warning' %}⚠️{% endif %}
+            {{ msg }}
+          </li>
+        {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+
+    {% if candidates is none %}
+      <!-- Admin Login -->
+      <div class="card animate-in">
+        <h3>🔐 Administrator Authentication</h3>
+        <div class="login-form">
+          <form method="post">
+            <div class="form-group">
+              <label>Admin Password</label>
+              <input 
+                name="password" 
+                type="password" 
+                class="form-control" 
+                placeholder="Enter admin password"
+                required
+              />
+            </div>
+            <button type="submit" class="btn btn-primary">Access Dashboard</button>
+          </form>
+          
+          <div class="default-password">
+            <strong>Default Admin Password:</strong><br>
+            <code>adminpass</code><br>
+            <small>Please change this in production</small>
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <!-- Dashboard Content -->
+      
+      <!-- Statistics Overview -->
+      <div class="stats-grid animate-in">
+        <div class="stat-card">
+          <span class="stat-number">{{ candidates|length }}</span>
+          <div class="stat-label">Registered Candidates</div>
+          <div class="stat-change positive">+{{ candidates|length }} total</div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-number">{{ voters|length }}</span>
+          <div class="stat-label">Registered Voters</div>
+          <div class="stat-change positive">+15% from last election</div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-number">{{ results.values()|sum if results else 0 }}</span>
+          <div class="stat-label">Total Votes Cast</div>
+          <div class="stat-change positive">{{ "%.1f"|format((results.values()|sum / voters|length * 100) if results and voters else 0) }}% turnout</div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-number">{{ (voters|selectattr('has_voted')|list)|length }}</span>
+          <div class="stat-label">Voters Participated</div>
+          <div class="stat-change positive">Real-time count</div>
+        </div>
+      </div>
+
+      <!-- Add Candidate -->
+      <div class="card animate-in">
+        <h3>➕ Add New Candidate</h3>
+        <form action="/admin/add_candidate" method="post" class="form-inline">
+          <div class="form-group">
+            <label>Candidate Name</label>
+            <input 
+              name="name" 
+              class="form-control" 
+              placeholder="Enter candidate full name" 
+              required 
+            />
+          </div>
+          <button type="submit" class="btn btn-success">Add Candidate</button>
+        </form>
+      </div>
+
+      <!-- Current Candidates -->
+      <div class="card animate-in">
+        <h3>👥 Registered Candidates</h3>
+        {% if candidates %}
+          <ul class="data-list">
+            {% for c in candidates %}
+              <li class="data-item">
+                <div>
+                  <strong>ID: {{ c['id'] }}</strong> — {{ c['name'] }}
+                </div>
+                <div class="data-badge">Active</div>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p style="text-align: center; color: var(--text-light); padding: 40px;">
+            No candidates registered yet. Add the first candidate above.
+          </p>
+        {% endif %}
+      </div>
+
+      <!-- Voter Management -->
+      <div class="card animate-in">
+        <h3>🗳️ Voter Status</h3>
+        {% if voters %}
+          <ul class="data-list">
+            {% for v in voters %}
+              <li class="data-item">
+                <div>
+                  <strong>{{ v['voter_id'] }}</strong> — {{ v['name'] }}
+                </div>
+                <div class="data-badge {% if v['has_voted'] %}success{% else %}warning{% endif %}">
+                  {% if v['has_voted'] %}✓ Voted{% else %}⏳ Pending{% endif %}
+                </div>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p style="text-align: center; color: var(--text-light); padding: 40px;">
+            No voters registered yet.
+          </p>
+        {% endif %}
+      </div>
+
+      <!-- Live Results -->
+      <div class="card animate-in">
+        <h3>📊 Live Election Results</h3>
+        {% if results %}
+          <div class="results-grid">
+            {% set total_votes = results.values()|sum %}
+            {% for cid, cnt in results.items() %}
+              {% set candidate = candidates|selectattr('id', 'equalto', cid|int)|first %}
+              <div class="result-card">
+                <div class="candidate-name">
+                  {{ candidate['name'] if candidate else 'Candidate #' + cid|string }}
+                </div>
+                <div class="vote-count">{{ cnt }}</div>
+                <div class="vote-percentage">
+                  {{ "%.1f"|format((cnt / total_votes * 100) if total_votes > 0 else 0) }}%
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill" style="width: {{ (cnt / total_votes * 100) if total_votes > 0 else 0 }}%"></div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div style="text-align: center; padding: 40px;">
+            <div style="font-size: 3rem; margin-bottom: 20px;">🗳️</div>
+            <h4 style="color: var(--text-light);">No votes cast yet</h4>
+            <p style="color: var(--text-light);">Results will appear here as votes are submitted</p>
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <div class="nav-links">
+      <a href="/">🏠 Back to Home</a>
+    </div>
+  </div>
+
+  <script>
+    // Animate elements on load
+    document.addEventListener('DOMContentLoaded', function() {
+      const elements = document.querySelectorAll('.animate-in');
+      elements.forEach((el, index) => {
+        setTimeout(() => {
+          el.style.opacity = '1';
+          el.style.transform = 'translateY(0)';
+        }, index * 100);
+      });
+    });
+
+    // Real-time updates simulation
+    function updateStats() {
+      const statNumbers = document.querySelectorAll('.stat-number');
+      statNumbers.forEach(stat => {
+        stat.style.animation = 'pulse 1s ease';
+        setTimeout(() => {
+          stat.style.animation = '';
+        }, 1000);
+      });
+    }
+
+    // Update every 30 seconds
+    setInterval(updateStats, 30000);
+
+    // Enhanced form submission
+    document.querySelectorAll('form').forEach(form => {
+      form.addEventListener('submit', function() {
+        const submitBtn = this.querySelector('button[type="submit"]');
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = '⏳ Processing...';
+        }
+      });
+    });
+
+    // Progress bar animation
+    document.querySelectorAll('.progress-fill').forEach(bar => {
+      const width = bar.style.width;
+      bar.style.width = '0%';
+      setTimeout(() => {
+        bar.style.width = width;
+      }, 500);
+    });
+  </script>
+</body>
+</html>

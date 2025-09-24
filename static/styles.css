@@ -1,0 +1,11 @@
+body { font-family: Arial, sans-serif; background: #f4f7fb; color: #222; padding: 20px; }
+.container { background: white; max-width: 800px; margin: 20px auto; padding: 20px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+.candidate { margin: 8px 0; }
+button { background: #2c7be5; color: white; padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer; }
+.flashes { list-style:none; padding:0; }
+.flashes li { padding:8px; margin-bottom:8px; border-radius:6px; }
+.success{ background:#e6ffed; border:1px solid #b7f2c7 }
+.danger{ background:#ffe6e6; border:1px solid #f1b7b7 }
+.warning{ background:#fff4e6; border:1px solid #f2ddb7 }
+table { width:100%; border-collapse: collapse; margin-top: 10px; }
+table th, table td { padding:8px; border-bottom: 1px solid #eee; text-align:left;}
