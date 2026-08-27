@@ -1,0 +1,12 @@
+{
+  "name": "evoting_blockchain",
+  "version": "1.0.0",
+  "description": "Minimal Node configuration for the e-voting frontend.",
+  "private": true,
+  "scripts": {
+    "start": "node static/main.js"
+  },
+  "author": "",
+  "license": "MIT",
+  "dependencies": {}
+}

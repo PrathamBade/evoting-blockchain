@@ -745,16 +745,11 @@
     // Chain visualization
     function renderChainVisual() {
       const chainVisual = document.getElementById('chainVisual');
-      const blocks = [
-        { number: 0, hash: 'a7b2c8d9e1f3g4h5', type: 'genesis' },
-        { number: 1, hash: 'b8c3d0e2f4g5h6i7', type: 'vote' },
-        { number: 2, hash: 'c9d4e1f3g6h7i8j9', type: 'vote' },
-        { number: 3, hash: 'd0e5f2g4h8i9j0k1', type: 'vote' }
-      ];
+      const blocks = {{ chain|default([], true)|tojson }};
 
       chainVisual.innerHTML = blocks.map(block => `
-        <div class="chain-block ${block.type}">
-          <div class="chain-block-number">#${block.number}</div>
+        <div class="chain-block ${block.index === 0 ? 'genesis' : 'vote'}">
+          <div class="chain-block-number">#${block.index}</div>
           <div class="chain-block-hash">${block.hash}</div>
         </div>
       `).join('');

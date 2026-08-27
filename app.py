@@ -8,7 +8,7 @@ import os
 # redirect used to handle leading users to another page.
 # jsonify converts to json file.
 app = Flask(__name__)
-app.secret_key = 'replace-this-with-a-random-secret-in-prod'
+app.secret_key = os.environ.get("SECRET_KEY", "dev-secret-key")
 DB = 'db.sqlite3'
 
 # global blockchain (in-memory for this demo)

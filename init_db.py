@@ -42,8 +42,8 @@ c.executemany('INSERT INTO candidates (name) VALUES (?)', candidates)
 
 
 voters = [
-    ('voter1', 'Nigga Singh', hashlib.sha256('pass1'.encode()).hexdigest(), 0),
-    ('voter2', 'Balls Singh', hashlib.sha256('pass2'.encode()).hexdigest(), 0),
+    ('voter1', 'Pratham Bade', hashlib.sha256('pass1'.encode()).hexdigest(), 0),
+    ('voter2', 'Hello world', hashlib.sha256('pass2'.encode()).hexdigest(), 0),
     ('voter3', 'Koi to vote krdo', hashlib.sha256('pass3'.encode()).hexdigest(), 0)
 ]
 c.executemany('INSERT INTO voters (voter_id, name, secret_hash, has_voted) VALUES (?,?,?,?)', voters)
