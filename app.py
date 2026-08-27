@@ -123,6 +123,32 @@ def add_candidate():
     flash('Candidate added', 'success')
     return redirect(url_for('admin'))
 
+@app.route('/admin/add_voter', methods=['POST'])
+def add_voter():
+    voter_id = request.form.get('voter_id', '').strip()
+    name = request.form.get('name', '').strip()
+    secret = request.form.get('secret', '').strip()
+
+    if not voter_id or not name or not secret:
+        flash('Voter ID, name, and security code are required', 'warning')
+        return redirect(url_for('admin'))
+
+    secret_hash = hashlib.sha256(secret.encode()).hexdigest()
+    conn = get_db_conn()
+    try:
+        conn.execute(
+            'INSERT INTO voters (voter_id, name, secret_hash) VALUES (?, ?, ?)',
+            (voter_id, name, secret_hash)
+        )
+        conn.commit()
+    except sqlite3.IntegrityError:
+        flash('That voter ID is already registered', 'warning')
+        conn.close()
+        return redirect(url_for('admin'))
+    conn.close()
+    flash(f'Voter {voter_id} added successfully', 'success')
+    return redirect(url_for('admin'))
+
 @app.route('/chain')
 def view_chain():
     chain_list = blockchain.to_list()

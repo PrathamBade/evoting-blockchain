@@ -595,6 +595,47 @@
         </form>
       </div>
 
+      <!-- Add Voter -->
+      <div class="card animate-in">
+        <h3>➕ Register New Voter</h3>
+        <form action="/admin/add_voter" method="post">
+          <div class="form-inline">
+            <div class="form-group">
+              <label for="voter-id">Voter ID</label>
+              <input
+                id="voter-id"
+                name="voter_id"
+                class="form-control"
+                placeholder="Enter a unique voter ID"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label for="voter-name">Voter Name</label>
+              <input
+                id="voter-name"
+                name="name"
+                class="form-control"
+                placeholder="Enter voter full name"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label for="voter-secret">Security Code</label>
+              <input
+                id="voter-secret"
+                name="secret"
+                type="password"
+                class="form-control"
+                placeholder="Set voter security code"
+                required
+              />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-success">Register Voter</button>
+        </form>
+      </div>
+
       <!-- Current Candidates -->
       <div class="card animate-in">
         <h3>👥 Registered Candidates</h3>
