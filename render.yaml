@@ -9,3 +9,4 @@ services:
         generateValue: true
       - key: FLASK_DEBUG
         value: "0"
+
