@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Vote Confirmed — VOTECHAIN{% endblock %}
+
+{% block content %}
+<div class="vc-page">
+  <div class="vc-confirmation">
+
+    <!-- Success icon -->
+    <div class="vc-confirmation__icon" role="img" aria-label="Vote successfully recorded">✅</div>
+
+    <div class="vc-confirmation__title">Vote Successfully Recorded!</div>
+    <div class="vc-confirmation__desc">
+      Thank you, <strong>{{ voter_name }}</strong>.
+      Your vote has been permanently recorded on the VOTECHAIN blockchain.
+      You may verify it by checking the blockchain ledger below.
+    </div>
+
+    <!-- Block reference -->
+    {% if block_index is not none %}
+      <div class="vc-block-ref" role="status" aria-label="Block reference number {{ block_index }}">
+        <span class="vc-block-ref__label">📦 Block Reference</span>
+        <span class="vc-block-ref__val">#{{ block_index }}</span>
+      </div>
+    {% endif %}
+
+    <!-- Integrity badge -->
+    <div class="vc-card vc-card--accent-top vc-card--accent-green" style="margin-bottom:24px;text-align:left;">
+      <div class="flex items-center gap-2" style="margin-bottom:6px;">
+        <span style="font-size:1.2rem;" aria-hidden="true">🔗</span>
+        <div class="vc-card__heading" style="font-size:.95rem;">Blockchain Integrity</div>
+      </div>
+      {% if chain_valid %}
+        <p class="text-sm" style="color:var(--green-dark);font-weight:600;">✓ Chain integrity verified on this node.</p>
+        <p class="text-sm text-muted" style="margin-top:4px;">
+          Note: This is a single-node demonstration blockchain. Verification is local only.
+          In a production system, multiple independent nodes would cross-validate the chain.
+        </p>
+      {% else %}
+        <p class="text-sm" style="color:var(--danger);font-weight:600;">✗ Chain integrity check failed — please contact the election authority.</p>
+      {% endif %}
+    </div>
+
+    <!-- Privacy note -->
+    <div class="vc-alert vc-alert--info" style="text-align:left;margin-bottom:24px;">
+      <span aria-hidden="true">🔐</span>
+      <span class="text-sm">
+        <strong>Ballot Privacy:</strong> Only a cryptographic hash of your voter ID is stored on the blockchain.
+        Your name and identity are not linked to your vote in the public ledger.
+      </span>
+    </div>
+
+    <div class="flex gap-3" style="justify-content:center;flex-wrap:wrap;">
+      <a href="{{ url_for('view_chain') }}" class="vc-btn vc-btn--primary">
+        🔗 View Blockchain Ledger
+      </a>
+      <a href="{{ url_for('home') }}" class="vc-btn vc-btn--outline">
+        ← Return to Dashboard
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

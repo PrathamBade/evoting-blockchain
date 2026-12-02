@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VOTECHAIN — Blockchain E-Voting Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .vc-demo-bar {
+      background: #1C2B49;
+      color: rgba(255,255,255,.85);
+      font-size: .78rem;
+      text-align: center;
+      padding: 6px 16px;
+      border-bottom: 1px solid rgba(255,255,255,.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .vc-demo-bar button {
+      background: rgba(255,255,255,.12);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,.22);
+      border-radius: 6px;
+      padding: 2px 10px;
+      font-size: .75rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .vc-demo-bar button:hover { background: rgba(255,255,255,.22); }
+    .vc-creds-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-top: 16px;
+      font-size: .8rem;
+      color: var(--muted);
+    }
+    .vc-creds-box strong { color: var(--text); }
+    .vc-creds-box code {
+      background: #e2e8f0;
+      padding: 1px 6px;
+      border-radius: 4px;
+      color: var(--navy-dark);
+    }
+    @media (max-width: 700px) {
+      .admin-cols { grid-template-columns: 1fr !important; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="vc-demo-bar" role="note">
+  <span>Static GitHub Pages Demo — SHA-256 Proof-of-Work runs locally in your browser (localStorage).</span>
+  <button type="button" id="resetDemoBtn">Reset Demo Data</button>
+</div>
+
+<!-- Navigation -->
+<nav class="vc-nav" role="navigation" aria-label="Main navigation">
+  <div class="vc-nav__inner">
+    <a href="#dashboard" class="vc-nav__logo" data-route="dashboard" aria-label="VOTECHAIN home">
+      <span class="vc-nav__logo-icon" aria-hidden="true">🗳️</span>
+      VOTECHAIN
+    </a>
+
+    <ul class="vc-nav__links" id="navLinks" role="list">
+      <li><a href="#dashboard" data-route="dashboard" class="active">Dashboard</a></li>
+      <li id="navVoteItem" style="display:none;"><a href="#vote" data-route="vote">Cast Your Vote</a></li>
+      <li><a href="#chain" data-route="chain">Blockchain</a></li>
+    </ul>
+
+    <div class="vc-nav__right" id="navRight"></div>
+
+    <button class="vc-nav__hamburger" id="navHamburger" aria-label="Toggle navigation" aria-expanded="false">
+      &#9776;
+    </button>
+  </div>
+</nav>
+
+<main id="main-content"></main>
+
+<!-- Vote Confirmation Modal -->
+<div class="vc-modal-overlay" id="confirmOverlay" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="vc-modal" id="confirmModal">
+    <div class="vc-modal__title" id="confirmTitle">🗳️ Confirm Your Vote</div>
+    <div class="vc-modal__body">You are about to cast your vote for:</div>
+    <div class="vc-selected-preview">
+      <div class="vc-selected-preview__name" id="selectedCandidateName">Candidate</div>
+      <div class="vc-selected-preview__note">This action is irreversible. Your vote will be mined and recorded on the blockchain.</div>
+    </div>
+    <div class="vc-modal__body">Are you sure you want to submit this vote?</div>
+    <div class="vc-modal__actions">
+      <button type="button" class="vc-btn vc-btn--outline" id="confirmCancelBtn">Go Back</button>
+      <button type="button" class="vc-btn vc-btn--green" id="confirmSubmitBtn">✓ Submit Vote</button>
+    </div>
+  </div>
+</div>
+
+<!-- Hash Detail Modal -->
+<div class="vc-modal-overlay" id="hashOverlay" role="dialog" aria-modal="true" aria-labelledby="hashModalTitle">
+  <div class="vc-modal">
+    <div class="vc-modal__title" id="hashModalTitle">🔐 Full Hash Value</div>
+    <div class="vc-modal__hash" id="hashValue" aria-live="polite"></div>
+    <div class="vc-modal__actions">
+      <button type="button" class="vc-btn vc-btn--outline vc-btn--sm" id="closeHashBtn">Close</button>
+      <button type="button" class="vc-btn vc-btn--primary vc-btn--sm" id="copyHashBtn">Copy</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

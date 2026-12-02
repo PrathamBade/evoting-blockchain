@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% block title %}Cast Your Vote — VOTECHAIN{% endblock %}
+
+{% block content %}
+<div class="vc-page" style="max-width:800px;">
+
+  <!-- Flash messages -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <ul class="vc-alerts" role="alert">
+      {% for cat, msg in messages %}
+        <li class="vc-alert vc-alert--{{ 'danger' if cat == 'danger' else cat }}">
+          <span aria-hidden="true">
+            {% if cat == 'success' %}✅{% elif cat == 'warning' %}⚠️{% else %}❌{% endif %}
+          </span>
+          {{ msg }}
+        </li>
+      {% endfor %}
+      </ul>
+    {% endif %}
+  {% endwith %}
+
+  <!-- Page header -->
+  <div class="vc-card vc-card--accent-top" style="margin-bottom:24px;">
+    <div class="flex items-center gap-3" style="margin-bottom:6px;">
+      <span style="font-size:1.5rem;" aria-hidden="true">🗳️</span>
+      <div>
+        <div class="vc-card__title">General Election</div>
+        <div class="vc-card__heading">Cast Your Vote</div>
+      </div>
+    </div>
+    <p class="text-muted text-sm">
+      Voting as <strong>{{ voter_name }}</strong> (ID: <code>{{ voter_id }}</code>).
+      Select a candidate below, then confirm your submission. Your vote is final and cannot be changed once submitted.
+    </p>
+  </div>
+
+  <!-- Voting form -->
+  <form method="post" action="{{ url_for('vote') }}" id="voteForm" novalidate>
+
+    <fieldset style="border:none;padding:0;margin:0;">
+      <legend class="vc-card__heading" style="margin-bottom:20px;">
+        Select Your Candidate
+        <span class="text-muted text-sm" style="font-weight:400;"> — choose one</span>
+      </legend>
+
+      {% if candidates %}
+        <div class="vc-candidates">
+          {% for c in candidates %}
+            <div
+              class="vc-candidate"
+              role="radio"
+              aria-checked="false"
+              tabindex="0"
+              aria-label="Vote for {{ c['name'] }}"
+            >
+              <input
+                type="radio"
+                name="candidate"
+                value="{{ c['id'] }}"
+                id="c{{ c['id'] }}"
+                aria-label="{{ c['name'] }}"
+              >
+              <div class="vc-candidate__avatar" aria-hidden="true">
+                {{ c['name'][0] | upper }}
+              </div>
+              <label for="c{{ c['id'] }}" class="vc-candidate__name" style="cursor:pointer;">
+                {{ c['name'] }}
+              </label>
+              <div class="vc-candidate__sub">Candidate #{{ c['id'] }}</div>
+              <div class="vc-candidate__check">✓ Selected</div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="vc-card" style="text-align:center;padding:40px;">
+          <div style="font-size:2rem;margin-bottom:12px;" aria-hidden="true">🗓️</div>
+          <p class="text-muted">No candidates have been registered for this election yet.</p>
+        </div>
+      {% endif %}
+    </fieldset>
+
+    <!-- Important notice -->
+    <div class="vc-alert vc-alert--info" style="margin-top:20px;">
+      <span aria-hidden="true">ℹ️</span>
+      <span>
+        <strong>Important:</strong> Your vote is final. Once submitted, it is recorded on the blockchain and cannot be altered or undone.
+        Only your voter ID hash is stored — not your name or identity.
+      </span>
+    </div>
+
+    <!-- Submit -->
+    <div class="text-center mt-6">
+      <button
+        type="submit"
+        class="vc-btn vc-btn--green vc-btn--lg"
+        id="voteSubmitBtn"
+        aria-label="Review and confirm your vote selection"
+      >
+        🗳️ Review & Confirm Vote
+      </button>
+      <div style="margin-top:12px;">
+        <a href="{{ url_for('home') }}" class="text-muted text-sm" style="text-decoration:underline;">Cancel &mdash; return to dashboard</a>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- Confirmation modal -->
+<div class="vc-modal-overlay" id="confirmOverlay" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="vc-modal" id="confirmModal">
+    <div class="vc-modal__title" id="confirmTitle">🗳️ Confirm Your Vote</div>
+    <div class="vc-modal__body">
+      You are about to cast your vote for:
+    </div>
+    <div class="vc-selected-preview">
+      <div class="vc-selected-preview__name" id="selectedCandidateName">Candidate Name</div>
+      <div class="vc-selected-preview__note">This action is irreversible. Your vote will be permanently recorded on the blockchain.</div>
+    </div>
+    <div class="vc-modal__body">
+      Are you sure you want to submit this vote?
+    </div>
+    <div class="vc-modal__actions">
+      <button class="vc-btn vc-btn--outline" id="confirmCancelBtn">Go Back</button>
+      <button class="vc-btn vc-btn--green" id="confirmSubmitBtn">✓ Submit Vote</button>
+    </div>
+  </div>
+</div>
+{% endblock %}

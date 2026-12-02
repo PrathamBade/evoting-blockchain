@@ -1,567 +1,244 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SecureVote - Cast Your Vote</title>
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+{% extends 'base.html' %}
+{% block title %}Dashboard — VOTECHAIN{% endblock %}
 
-    :root {
-      --primary-color: #2563eb;
-      --primary-dark: #1d4ed8;
-      --secondary-color: #f8fafc;
-      --accent-color: #10b981;
-      --danger-color: #ef4444;
-      --warning-color: #f59e0b;
-      --text-dark: #1f2937;
-      --text-light: #6b7280;
-      --border-color: #e5e7eb;
-      --success-color: #22c55e;
-      --gradient-bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    }
+{% block content %}
+<div class="vc-page">
 
-    body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      line-height: 1.6;
-      color: var(--text-dark);
-      background: var(--secondary-color);
-    }
-
-    /* Navigation */
-    .navbar {
-      background: white;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-    }
-
-    .nav-container {
-      max-width: 1200px;
-      margin: 0 auto;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 0 20px;
-      height: 70px;
-    }
-
-    .logo {
-      font-size: 1.8rem;
-      font-weight: bold;
-      color: var(--primary-color);
-      text-decoration: none;
-    }
-
-    .nav-menu {
-      display: flex;
-      list-style: none;
-      gap: 30px;
-    }
-
-    .nav-link {
-      text-decoration: none;
-      color: var(--text-dark);
-      font-weight: 500;
-      transition: color 0.3s ease;
-      position: relative;
-    }
-
-    .nav-link:hover, .nav-link.active {
-      color: var(--primary-color);
-    }
-
-    .nav-link.active::after {
-      content: '';
-      position: absolute;
-      bottom: -25px;
-      left: 0;
-      right: 0;
-      height: 3px;
-      background: var(--primary-color);
-    }
-
-    /* Main Container */
-    .container {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 40px 20px;
-    }
-
-    /* Hero Section */
-    .hero {
-      background: var(--gradient-bg);
-      color: white;
-      text-align: center;
-      padding: 80px 20px;
-      margin-bottom: 60px;
-      border-radius: 20px;
-    }
-
-    .hero h2 {
-      font-size: 3rem;
-      margin-bottom: 20px;
-      font-weight: 700;
-    }
-
-    .hero p {
-      font-size: 1.2rem;
-      opacity: 0.9;
-      max-width: 600px;
-      margin: 0 auto 30px;
-    }
-
-    .security-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(255, 255, 255, 0.2);
-      color: white;
-      padding: 8px 16px;
-      border-radius: 20px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      margin: 20px 0;
-    }
-
-    /* Cards */
-    .card {
-      background: white;
-      border-radius: 15px;
-      padding: 30px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-      margin-bottom: 30px;
-      border: 1px solid var(--border-color);
-    }
-
-    .card h2, .card h3 {
-      color: var(--primary-color);
-      margin-bottom: 20px;
-      font-weight: 600;
-    }
-
-    /* Flash Messages */
-    .flashes {
-      list-style: none;
-      margin-bottom: 30px;
-    }
-
-    .flash {
-      padding: 15px 20px;
-      border-radius: 8px;
-      margin-bottom: 10px;
-      font-weight: 500;
-    }
-
-    .flash.success {
-      background: rgba(34, 197, 94, 0.1);
-      color: var(--success-color);
-      border: 1px solid rgba(34, 197, 94, 0.3);
-    }
-
-    .flash.error {
-      background: rgba(239, 68, 68, 0.1);
-      color: var(--danger-color);
-      border: 1px solid rgba(239, 68, 68, 0.3);
-    }
-
-    .flash.warning {
-      background: rgba(245, 158, 11, 0.1);
-      color: var(--warning-color);
-      border: 1px solid rgba(245, 158, 11, 0.3);
-    }
-
-    /* Stats Grid */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 25px;
-      margin: 40px 0;
-    }
-
-    .stat-card {
-      background: white;
-      padding: 30px;
-      border-radius: 12px;
-      text-align: center;
-      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-      border-left: 5px solid var(--primary-color);
-    }
-
-    .stat-number {
-      font-size: 2.5rem;
-      font-weight: bold;
-      color: var(--primary-color);
-      display: block;
-    }
-
-    .stat-label {
-      color: var(--text-light);
-      font-size: 1rem;
-      margin-top: 5px;
-    }
-
-    /* Candidate Selection */
-    .candidate-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 20px;
-      margin: 30px 0;
-    }
-
-    .candidate {
-      background: white;
-      border: 3px solid var(--border-color);
-      border-radius: 12px;
-      padding: 25px;
-      text-align: center;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      position: relative;
-    }
-
-    .candidate:hover {
-      border-color: var(--primary-color);
-      transform: translateY(-3px);
-      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
-    }
-
-    .candidate input[type="radio"] {
-      position: absolute;
-      top: 15px;
-      right: 15px;
-      width: 20px;
-      height: 20px;
-      accent-color: var(--primary-color);
-    }
-
-    .candidate input[type="radio"]:checked ~ * {
-      color: var(--primary-color);
-    }
-
-    .candidate label {
-      display: block;
-      cursor: pointer;
-      padding-top: 10px;
-    }
-
-    .candidate-name {
-      font-size: 1.3rem;
-      font-weight: 600;
-      margin-bottom: 10px;
-    }
-
-    .candidate-party {
-      color: var(--text-light);
-      font-size: 0.9rem;
-    }
-
-    /* Buttons */
-    .btn {
-      display: inline-block;
-      padding: 12px 30px;
-      border: none;
-      border-radius: 8px;
-      font-size: 16px;
-      font-weight: 600;
-      text-decoration: none;
-      text-align: center;
-      cursor: pointer;
-      transition: all 0.3s ease;
-    }
-
-    .btn-primary {
-      background: var(--primary-color);
-      color: white;
-    }
-
-    .btn-primary:hover {
-      background: var(--primary-dark);
-      transform: translateY(-2px);
-      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
-    }
-
-    .btn-success {
-      background: var(--accent-color);
-      color: white;
-    }
-
-    /* Navigation Links */
-    .nav-links {
-      text-align: center;
-      margin-top: 40px;
-      padding-top: 30px;
-      border-top: 1px solid var(--border-color);
-    }
-
-    .nav-links a {
-      color: var(--primary-color);
-      text-decoration: none;
-      margin: 0 15px;
-      font-weight: 500;
-    }
-
-    .nav-links a:hover {
-      text-decoration: underline;
-    }
-
-    /* Reviews Carousel */
-    .carousel-container {
-      position: relative;
-      margin: 60px 0;
-      overflow: hidden;
-      border-radius: 15px;
-    }
-
-    .carousel-header {
-      text-align: center;
-      margin-bottom: 40px;
-    }
-
-    .carousel-header h3 {
-      font-size: 2.5rem;
-      color: var(--primary-color);
-      margin-bottom: 10px;
-    }
-
-    .carousel {
-      display: flex;
-      transition: transform 0.5s ease;
-    }
-
-    .review-slide {
-      min-width: 100%;
-      background: white;
-      padding: 40px;
-      text-align: center;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-    }
-
-    .review-text {
-      font-size: 1.2rem;
-      font-style: italic;
-      color: var(--text-light);
-      margin-bottom: 25px;
-      line-height: 1.8;
-    }
-
-    .review-author {
-      font-weight: 600;
-      color: var(--primary-color);
-      font-size: 1.1rem;
-    }
-
-    .review-role {
-      color: var(--text-light);
-      font-size: 0.9rem;
-      margin-top: 5px;
-    }
-
-    .star-rating {
-      color: #fbbf24;
-      font-size: 1.3rem;
-      margin: 15px 0;
-    }
-
-    .carousel-controls {
-      display: flex;
-      justify-content: center;
-      gap: 15px;
-      margin-top: 30px;
-    }
-
-    .carousel-dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: var(--border-color);
-      cursor: pointer;
-      transition: background 0.3s ease;
-    }
-
-    .carousel-dot.active {
-      background: var(--primary-color);
-    }
-
-    /* Responsive */
-    @media (max-width: 768px) {
-      .nav-menu {
-        display: none;
-      }
-      
-      .hero h2 {
-        font-size: 2rem;
-      }
-      
-      .candidate-grid {
-        grid-template-columns: 1fr;
-      }
-      
-      .container {
-        padding: 20px 15px;
-      }
-    }
-  </style>
-</head>
-<body>
-  <!-- Navigation -->
-  <nav class="navbar">
-    <div class="nav-container">
-      <a href="/" class="logo">🗳️ SecureVote</a>
-      <ul class="nav-menu">
-        <li><a href="/" class="nav-link active">Vote</a></li>
-        <li><a href="/chain" class="nav-link">Blockchain</a></li>
-        <li><a href="/admin" class="nav-link">Admin</a></li>
-        <li><a href="/login" class="nav-link">Login</a></li>
+  <!-- Flash messages -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <ul class="vc-alerts" role="alert">
+      {% for cat, msg in messages %}
+        <li class="vc-alert vc-alert--{{ 'danger' if cat == 'danger' else cat }}">
+          <span aria-hidden="true">
+            {% if cat == 'success' %}✅{% elif cat == 'warning' %}⚠️{% else %}❌{% endif %}
+          </span>
+          {{ msg }}
+        </li>
+      {% endfor %}
       </ul>
-    </div>
-  </nav>
+    {% endif %}
+  {% endwith %}
 
-  <div class="container">
-    <!-- Hero Section -->
-    <section class="hero">
-      <h2>Cast Your Vote</h2>
-      <p>Experience the future of democratic participation with our blockchain-powered, transparent, and secure voting platform</p>
-      <div class="security-badge">
-        🔒 Blockchain Secured • End-to-End Encrypted • Tamper-Proof
-      </div>
-    </section>
-
-    <!-- Voting Section -->
-    <div class="card">
-      {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-          <ul class="flashes">
-          {% for cat, msg in messages %}
-            <li class="flash {{cat}}">{{ msg }}</li>
-          {% endfor %}
-          </ul>
-        {% endif %}
-      {% endwith %}
-
-      {% if not voter_id %}
-        <div style="text-align: center; padding: 40px;">
-          <h3>🔐 Authentication Required</h3>
-          <p style="margin: 20px 0; color: var(--text-light);">Please log in with your voter credentials to cast your vote</p>
-          <a href="/login" class="btn btn-primary">Login as Voter</a>
+  <!-- Welcome banner -->
+  <div class="vc-welcome" role="banner">
+    <div class="vc-welcome__icon" aria-hidden="true">🗳️</div>
+    <div class="vc-welcome__text">
+      {% if voter_id %}
+        <div class="vc-welcome__eyebrow">Authenticated Voter</div>
+        <div class="vc-welcome__name">Welcome, {{ voter_name }}!</div>
+        <div class="vc-welcome__desc">
+          You are participating in the <strong>General Election</strong>.
+          Your vote is secured by SHA-256 proof-of-work blockchain technology.
+        </div>
+        <div class="vc-welcome__badges">
+          <span class="vc-badge vc-badge--open">● Election Open</span>
+          <span class="vc-badge vc-badge--info">🔗 Blockchain Active</span>
+          {% if has_voted %}
+            <span class="vc-badge vc-badge--open">✅ Vote Cast</span>
+          {% endif %}
         </div>
       {% else %}
-        <!-- Voter Stats -->
-        <div class="stats-grid">
-          <div class="stat-card">
-            <span class="stat-number">1,247</span>
-            <div class="stat-label">Total Registered Voters</div>
-          </div>
-          <div class="stat-card">
-            <span class="stat-number">892</span>
-            <div class="stat-label">Votes Cast</div>
-          </div>
-          <div class="stat-card">
-            <span class="stat-number">71.5%</span>
-            <div class="stat-label">Turnout Rate</div>
-          </div>
+        <div class="vc-welcome__eyebrow">General Election</div>
+        <div class="vc-welcome__name">Welcome to VOTECHAIN</div>
+        <div class="vc-welcome__desc">
+          A secure, transparent, blockchain-powered voting platform.
+          Log in with your voter credentials to participate.
         </div>
-
-        <form method="post" action="{{ url_for('vote', voter_id=voter_id) }}">
-          <div class="candidate-grid">
-            {% for c in candidates %}
-              <div class="candidate" onclick="selectCandidate(this, {{c['id']}})">
-                <input type="radio" name="candidate" value="{{c['id']}}" id="c{{c['id']}}">
-                <label for="c{{c['id']}}">
-                  <div class="candidate-name">{{c['name']}}</div>
-                  <div class="candidate-party">Candidate ID: {{c['id']}}</div>
-                </label>
-              </div>
-            {% endfor %}
-          </div>
-          
-          <div style="text-align: center; margin-top: 30px;">
-            <button type="submit" class="btn btn-primary">🗳️ Submit Vote</button>
-          </div>
-        </form>
+        <div class="vc-welcome__badges">
+          <span class="vc-badge vc-badge--open">● Election Open</span>
+          <span class="vc-badge vc-badge--info">🔐 Authentication Required</span>
+        </div>
       {% endif %}
-    </div>
-
-    <!-- Reviews Carousel -->
-    <section class="carousel-container">
-      <div class="carousel-header">
-        <h3>What Voters Are Saying</h3>
-        <p>Trusted by thousands of voters nationwide</p>
-      </div>
-      
-      <div class="carousel" id="reviewCarousel">
-        <div class="review-slide">
-          <div class="star-rating">★★★★★</div>
-          <p class="review-text">"The most secure and transparent voting experience I've ever had. The blockchain verification gives me complete confidence in the integrity of my vote."</p>
-          <div class="review-author">Dr. Amanda Foster</div>
-          <div class="review-role">Political Science Professor</div>
-        </div>
-        
-        <div class="review-slide">
-          <div class="star-rating">★★★★★</div>
-          <p class="review-text">"Finally, a voting system that combines ease of use with cutting-edge security. The real-time verification and transparent process are game-changers."</p>
-          <div class="review-author">James Mitchell</div>
-          <div class="review-role">Cybersecurity Expert</div>
-        </div>
-        
-        <div class="review-slide">
-          <div class="star-rating">★★★★★</div>
-          <p class="review-text">"As a first-time voter, this platform made the process incredibly clear and trustworthy. I could verify my vote was counted correctly."</p>
-          <div class="review-author">Maya Patel</div>
-          <div class="review-role">University Student</div>
-        </div>
-      </div>
-      
-      <div class="carousel-controls">
-        <div class="carousel-dot active" onclick="showSlide(0)"></div>
-        <div class="carousel-dot" onclick="showSlide(1)"></div>
-        <div class="carousel-dot" onclick="showSlide(2)"></div>
-      </div>
-    </section>
-
-    <div class="nav-links">
-      <a href="/chain">🔗 View Blockchain</a> | <a href="/admin">⚙️ Admin Panel</a>
     </div>
   </div>
 
-  <script>
-    // Carousel functionality
-    let currentSlide = 0;
-    const totalSlides = 3;
+  <!-- Dashboard grid -->
+  <div class="vc-dash-grid">
 
-    function showSlide(index) {
-      currentSlide = index;
-      const carousel = document.getElementById('reviewCarousel');
-      carousel.style.transform = `translateX(-${currentSlide * 100}%)`;
-      
-      document.querySelectorAll('.carousel-dot').forEach((dot, i) => {
-        dot.classList.toggle('active', i === currentSlide);
-      });
-    }
+    <!-- Main column: Vote CTA or Not Authenticated -->
+    <div>
+      {% if voter_id %}
+        {% if not has_voted %}
+          <!-- Eligible to vote -->
+          <div class="vc-vote-cta" role="region" aria-label="Cast your vote">
+            <div class="vc-vote-cta__icon" aria-hidden="true">🗳️</div>
+            <div class="vc-vote-cta__heading">Ready to Cast Your Vote?</div>
+            <div class="vc-vote-cta__desc">
+              Select your preferred candidate on the voting page.
+              Your choice is anonymised before being recorded on the blockchain.
+            </div>
+            <a
+              href="{{ url_for('vote') }}"
+              class="vc-btn vc-btn--green vc-btn--lg"
+              aria-label="Go to the voting page to cast your vote"
+            >
+              🗳️ Cast Your Vote
+            </a>
+          </div>
+        {% else %}
+          <!-- Already voted -->
+          <div class="vc-card vc-card--accent-top vc-card--accent-green" style="margin-top:24px;">
+            <div class="text-center" style="padding: 20px 0;">
+              <div style="font-size:2.5rem;margin-bottom:12px;" aria-hidden="true">✅</div>
+              <div style="font-size:1.25rem;font-weight:700;margin-bottom:8px;">Vote Successfully Recorded</div>
+              <p class="text-muted" style="font-size:.92rem;line-height:1.6;">
+                Thank you for participating in this election.
+                Your vote has been recorded on the blockchain and cannot be changed.
+              </p>
+              <div style="margin-top:20px;">
+                <a href="{{ url_for('view_chain') }}" class="vc-btn vc-btn--outline">
+                  🔗 View Blockchain Record
+                </a>
+              </div>
+            </div>
+          </div>
+        {% endif %}
 
-    // Auto-advance carousel
-    setInterval(() => {
-      currentSlide = (currentSlide + 1) % totalSlides;
-      showSlide(currentSlide);
-    }, 4000);
+        <!-- Candidate preview (shows when NOT yet voted) -->
+        {% if not has_voted and candidates %}
+          <div class="vc-card" style="margin-top:24px;">
+            <div class="vc-card__title">Candidates in This Election</div>
+            <div class="vc-card__heading" style="margin-bottom:16px;">Choose Your Representative</div>
+            <div class="vc-candidates">
+              {% for c in candidates %}
+                <div class="vc-candidate" role="button" tabindex="0" aria-label="Candidate: {{ c['name'] }}">
+                  <div class="vc-candidate__avatar" aria-hidden="true">
+                    {{ c['name'][0] | upper }}
+                  </div>
+                  <div class="vc-candidate__name">{{ c['name'] }}</div>
+                  <div class="vc-candidate__sub">Candidate #{{ c['id'] }}</div>
+                </div>
+              {% endfor %}
+            </div>
+            <div class="text-center mt-4">
+              <a href="{{ url_for('vote') }}" class="vc-btn vc-btn--primary">
+                Go to Voting Page →
+              </a>
+            </div>
+          </div>
+        {% endif %}
 
-    // Candidate selection
-    function selectCandidate(element, candidateId) {
-      document.querySelectorAll('.candidate').forEach(c => {
-        c.style.borderColor = 'var(--border-color)';
-        c.style.background = 'white';
-      });
-      element.style.borderColor = 'var(--primary-color)';
-      element.style.background = 'rgba(37, 99, 235, 0.05)';
-      
-      const radio = element.querySelector('input[type="radio"]');
-      if (radio) radio.checked = true;
-    }
-  </script>
-</body>
-</html>
+      {% else %}
+        <!-- Not authenticated -->
+        <div class="vc-card vc-card--accent-top" style="margin-top:24px;">
+          <div class="text-center" style="padding: 20px 0;">
+            <div style="font-size:2.5rem;margin-bottom:12px;" aria-hidden="true">🔐</div>
+            <div style="font-size:1.2rem;font-weight:700;margin-bottom:8px;">Authentication Required</div>
+            <p class="text-muted" style="font-size:.9rem;line-height:1.6;max-width:360px;margin:0 auto 20px;">
+              Please log in with your registered Voter ID and Security Code
+              to access the voting system.
+            </p>
+            <a href="{{ url_for('login') }}" class="vc-btn vc-btn--primary">
+              🗓️ Login to Vote
+            </a>
+          </div>
+        </div>
+
+        <!-- Public candidate list -->
+        {% if candidates %}
+          <div class="vc-card" style="margin-top:24px;">
+            <div class="vc-card__title">This Election</div>
+            <div class="vc-card__heading" style="margin-bottom:16px;">Registered Candidates</div>
+            <div class="vc-candidates">
+              {% for c in candidates %}
+                <div class="vc-candidate" style="cursor:default;" aria-label="Candidate: {{ c['name'] }}">
+                  <div class="vc-candidate__avatar" aria-hidden="true">
+                    {{ c['name'][0] | upper }}
+                  </div>
+                  <div class="vc-candidate__name">{{ c['name'] }}</div>
+                  <div class="vc-candidate__sub">Candidate #{{ c['id'] }}</div>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+      {% endif %}
+    </div>
+
+    <!-- Sidebar -->
+    <div class="vc-dash-sidebar">
+
+      <!-- Voter eligibility card -->
+      {% if voter_id %}
+        <div class="vc-card vc-card--accent-top" role="region" aria-label="Voter status">
+          <div class="vc-card__title">Voter Status</div>
+          <div class="vc-card__heading" style="margin-bottom:16px;">Eligibility</div>
+          <div class="vc-eligibility">
+            <div class="vc-status-row">
+              <span class="vc-status-row__label">Voter ID</span>
+              <span class="vc-status-pill vc-status-pill--blue font-mono" style="font-size:.75rem;">{{ voter_id }}</span>
+            </div>
+            <div class="vc-status-row">
+              <span class="vc-status-row__label">Registration</span>
+              <span class="vc-status-pill vc-status-pill--green">✓ Verified</span>
+            </div>
+            <div class="vc-status-row">
+              <span class="vc-status-row__label">Eligibility</span>
+              {% if not has_voted %}
+                <span class="vc-status-pill vc-status-pill--green">✓ Eligible</span>
+              {% else %}
+                <span class="vc-status-pill vc-status-pill--amber">✓ Vote Cast</span>
+              {% endif %}
+            </div>
+            <div class="vc-status-row">
+              <span class="vc-status-row__label">Participation</span>
+              {% if has_voted %}
+                <span class="vc-status-pill vc-status-pill--green">✓ Participated</span>
+              {% else %}
+                <span class="vc-status-pill vc-status-pill--blue">○ Pending</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% endif %}
+
+      <!-- Blockchain status card -->
+      <div class="vc-card vc-card--accent-top vc-card--accent-navy" role="region" aria-label="Blockchain status">
+        <div class="vc-card__title">Blockchain</div>
+        <div class="vc-card__heading" style="margin-bottom:16px;">Chain Status</div>
+        <div>
+          <div class="vc-chain-stat">
+            <div class="vc-chain-stat__icon" aria-hidden="true">📦</div>
+            <div>
+              <div class="vc-chain-stat__value">{{ chain_length }}</div>
+              <div class="vc-chain-stat__label">Total Blocks</div>
+            </div>
+          </div>
+          <div class="vc-chain-stat">
+            <div class="vc-chain-stat__icon" aria-hidden="true">🗳️</div>
+            <div>
+              <div class="vc-chain-stat__value">{{ [chain_length - 1, 0] | max }}</div>
+              <div class="vc-chain-stat__label">Votes Recorded</div>
+            </div>
+          </div>
+          <div class="vc-chain-stat">
+            <div class="vc-chain-stat__icon" aria-hidden="true">🔒</div>
+            <div>
+              {% if chain_valid %}
+                <div class="vc-chain-stat__value" style="color:var(--green-dark)">✓ Valid</div>
+              {% else %}
+                <div class="vc-chain-stat__value" style="color:var(--danger)">✗ Invalid</div>
+              {% endif %}
+              <div class="vc-chain-stat__label">Integrity Check</div>
+            </div>
+          </div>
+        </div>
+        <div class="mt-4">
+          <a href="{{ url_for('view_chain') }}" class="vc-btn vc-btn--outline vc-btn--sm vc-btn--full">
+            View Full Ledger
+          </a>
+        </div>
+      </div>
+
+      <!-- Admin link (unobtrusive) -->
+      <div style="text-align:center;">
+        <a href="{{ url_for('admin') }}" class="text-muted text-sm" style="text-decoration:underline;">
+          Election Administration
+        </a>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

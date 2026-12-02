@@ -6,14 +6,13 @@ class Block:
     def __init__(self, index, timestamp, vote_data, previous_hash, nonce=0):
         self.index = index
         self.timestamp = timestamp  
-        #timestamp used so that if a hacker tries to breach with the data it cannot match that timestamp.
+       
         self.vote_data = vote_data  # dictionary {voter_hash, candidate_id}
         self.previous_hash = previous_hash
-        #how blockchain works
+
         self.nonce = nonce
         self.hash = self.compute_hash()
 
-# json.dumps makes it into 
     def compute_hash(self):
         block_string = json.dumps({
             'index': self.index,
